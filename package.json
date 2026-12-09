@@ -2,7 +2,7 @@
   "name": "gladys-eufyhome",
   "version": "1.0.0",
   "private": true,
-  "description": "Official starter template to build an external integration for Gladys Assistant with the JavaScript SDK.",
+  "description": "EufyHome integration for Gladys Assistant: Lumos bulbs and smart plugs controlled on the local network.",
   "type": "module",
   "main": "index.js",
   "scripts": {

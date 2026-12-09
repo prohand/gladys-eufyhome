@@ -13,5 +13,21 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the EufyHome integration, created from the Gladys JavaScript template.
+- Local control of the EufyHome Lumos bulbs (T1011, T1012, T1013: on/off, brightness, color temperature, color) and smart plugs and switches (T1201, T1202, T1203, T1211: on/off), with the local protocol of Home Assistant's `eufy` integration.
+- Devices read from the EufyHome account (optional, cached under `/data`) or typed in a manual list.
+- Periodic reads (30 seconds by default) and an "unreachable" badge for a device that stops answering.
+- Scene triggers: device offline, device back online, switched outside Gladys.
+- Scene actions: flash a bulb, turn off all devices, refresh the devices.
+- Dashboard widget "EufyHome overview" with refresh and all-off buttons.
+- Configuration actions: check the devices, identify a bulb.
+- Documentation in English, French, German and Spanish, and the integration cover.
+
+### Changed
+
+- SDK `@gladysassistant/integration-sdk` checked at its latest version (0.16.1).
+
+### Removed
+
+- The template's demo devices, weather provider, scene and widget examples.
 
 [Unreleased]: https://github.com/prohand/gladys-eufyhome/commits/main

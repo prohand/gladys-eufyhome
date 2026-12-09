@@ -3,101 +3,154 @@
   "type": "device",
   "name": "EufyHome",
   "description": {
-    "en": "EufyHome bulbs and plugs: turn on, turn off, brightness, color",
-    "fr": "Intégration EufyHome pour Gladys Assistant.",
-    "de": "EufyHome-Integration für Gladys Assistant.",
-    "es": "Integración de EufyHome para Gladys Assistant."
+    "en": "Control EufyHome Lumos bulbs and smart plugs on your local network: on/off, brightness, color.",
+    "fr": "Pilotez ampoules Lumos et prises EufyHome en local : marche/arrêt, luminosité, couleur.",
+    "de": "EufyHome Lumos-Lampen und Steckdosen lokal steuern: an/aus, Helligkeit, Farbe.",
+    "es": "Controle bombillas Lumos y enchufes EufyHome en local: encendido, brillo, color."
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/prohand/gladys-eufyhome:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-eufyhome/main/cover.png",
-  "categories": ["lighting"],
-  "transports": ["local", "cloud"],
+  "categories": ["lighting", "appliances"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Bulbs and plugs are driven on your local network (TCP port 55556). Each device needs its local code, which the EufyHome app does not display: fill in your EufyHome account so the integration reads the list once (address and code of every device), or type the devices by hand below. Give your devices a fixed IP address in your router.",
+        "fr": "Les ampoules et prises sont pilotées sur votre réseau local (port TCP 55556). Chaque appareil demande son code local, que l'application EufyHome n'affiche pas : renseignez votre compte EufyHome pour que l'intégration lise la liste une fois (adresse et code de chaque appareil), ou saisissez les appareils à la main plus bas. Donnez une adresse IP fixe à vos appareils dans votre box.",
+        "de": "Lampen und Steckdosen werden im lokalen Netz gesteuert (TCP-Port 55556). Jedes Gerät braucht seinen lokalen Code, den die EufyHome-App nicht anzeigt: Geben Sie Ihr EufyHome-Konto an, damit die Integration die Liste einmal liest (Adresse und Code jedes Geräts), oder tragen Sie die Geräte unten von Hand ein. Vergeben Sie im Router feste IP-Adressen.",
+        "es": "Las bombillas y enchufes se controlan en su red local (puerto TCP 55556). Cada dispositivo necesita su código local, que la app EufyHome no muestra: indique su cuenta EufyHome para que la integración lea la lista una vez (dirección y código de cada dispositivo), o escriba los dispositivos a mano abajo. Asigne una IP fija a sus dispositivos en el router."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/prohand/gladys-eufyhome/blob/main/docs/en.md",
+          "label": {
+            "en": "Setup guide",
+            "fr": "Guide d'installation",
+            "de": "Einrichtungsanleitung",
+            "es": "Guía de instalación"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "email",
+      "type": "string",
+      "label": {
+        "en": "EufyHome account email",
+        "fr": "E-mail du compte EufyHome",
+        "de": "E-Mail des EufyHome-Kontos",
+        "es": "Correo de la cuenta EufyHome"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "Optional. Only used to read the address and local code of your devices: they are then controlled locally.",
+        "fr": "Facultatif. Sert seulement à lire l'adresse et le code local de vos appareils : ils sont ensuite pilotés en local.",
+        "de": "Optional. Dient nur zum Lesen von Adresse und lokalem Code Ihrer Geräte: gesteuert wird danach lokal.",
+        "es": "Opcional. Solo sirve para leer la dirección y el código local de sus dispositivos: luego se controlan en local."
+      },
+      "placeholder": {
+        "en": "e.g. me@example.com",
+        "fr": "ex. moi@exemple.fr",
+        "de": "z. B. ich@beispiel.de",
+        "es": "p. ej. yo@ejemplo.es"
+      },
+      "required": false
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "EufyHome account password",
+        "fr": "Mot de passe du compte EufyHome",
+        "de": "Passwort des EufyHome-Kontos",
+        "es": "Contraseña de la cuenta EufyHome"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "required": false
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "key": "manual_devices",
+      "type": "secret",
+      "label": {
+        "en": "Manual device list",
+        "fr": "Liste manuelle des appareils",
+        "de": "Manuelle Geräteliste",
+        "es": "Lista manual de dispositivos"
+      },
+      "description": {
+        "en": "Optional. One entry per device, separated by ';': model,IP address,local code,name. Models: T1011, T1012, T1013 (bulbs), T1201, T1202, T1203, T1211 (plugs and switches).",
+        "fr": "Facultatif. Une entrée par appareil, séparées par « ; » : modèle,adresse IP,code local,nom. Modèles : T1011, T1012, T1013 (ampoules), T1201, T1202, T1203, T1211 (prises et interrupteurs).",
+        "de": "Optional. Ein Eintrag pro Gerät, getrennt durch ';': Modell,IP-Adresse,lokaler Code,Name. Modelle: T1011, T1012, T1013 (Lampen), T1201, T1202, T1203, T1211 (Steckdosen und Schalter).",
+        "es": "Opcional. Una entrada por dispositivo, separadas por ';': modelo,dirección IP,código local,nombre. Modelos: T1011, T1012, T1013 (bombillas), T1201, T1202, T1203, T1211 (enchufes e interruptores)."
+      },
+      "placeholder": {
+        "en": "T1013,192.168.1.20,0123456789abcdef,Living room",
+        "fr": "T1013,192.168.1.20,0123456789abcdef,Salon",
+        "de": "T1013,192.168.1.20,0123456789abcdef,Wohnzimmer",
+        "es": "T1013,192.168.1.20,0123456789abcdef,Salón"
+      },
+      "required": false
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often each device is read, in seconds (30 seconds minimum).",
+        "fr": "Fréquence de lecture de chaque appareil, en secondes (30 secondes minimum).",
+        "de": "Wie oft jedes Gerät gelesen wird, in Sekunden (mindestens 30 Sekunden).",
+        "es": "Frecuencia de lectura de cada dispositivo, en segundos (30 segundos mínimo)."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
+      "default": 30,
+      "min": 30,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
+      "key": "check_devices",
+      "label": {
+        "en": "Check the devices",
+        "fr": "Vérifier les appareils",
+        "de": "Geräte prüfen",
+        "es": "Comprobar los dispositivos"
+      },
+      "timeout_seconds": 60
     },
     {
       "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "label": {
+        "en": "Identify a bulb",
+        "fr": "Identifier une ampoule",
+        "de": "Lampe identifizieren",
+        "es": "Identificar una bombilla"
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          },
           "required": true
         }
       ]
@@ -105,75 +158,454 @@
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "device_offline",
+      "label": {
+        "en": "EufyHome device offline",
+        "fr": "Appareil EufyHome hors ligne",
+        "de": "EufyHome-Gerät offline",
+        "es": "Dispositivo EufyHome sin conexión"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A bulb or plug stopped answering on the local network (unplugged, Wi-Fi lost, power cut).",
+        "fr": "Une ampoule ou une prise ne répond plus sur le réseau local (débranchée, Wi-Fi perdu, coupure).",
+        "de": "Eine Lampe oder Steckdose antwortet nicht mehr im lokalen Netz (ausgesteckt, WLAN weg, Stromausfall).",
+        "es": "Una bombilla o enchufe dejó de responder en la red local (desconectado, sin Wi-Fi, corte de luz)."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "device_name",
+          "type": "string",
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil",
+            "de": "Gerätename",
+            "es": "Nombre del dispositivo"
+          }
         },
         {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "key": "address",
+          "type": "string",
+          "label": {
+            "en": "IP address",
+            "fr": "Adresse IP",
+            "de": "IP-Adresse",
+            "es": "Dirección IP"
+          }
+        }
+      ]
+    },
+    {
+      "key": "device_online",
+      "label": {
+        "en": "EufyHome device back online",
+        "fr": "Appareil EufyHome de retour",
+        "de": "EufyHome-Gerät wieder online",
+        "es": "Dispositivo EufyHome de nuevo en línea"
+      },
+      "description": {
+        "en": "A bulb or plug that was offline answers again on the local network.",
+        "fr": "Une ampoule ou une prise hors ligne répond de nouveau sur le réseau local.",
+        "de": "Eine Lampe oder Steckdose, die offline war, antwortet wieder im lokalen Netz.",
+        "es": "Una bombilla o enchufe que estaba sin conexión responde de nuevo en la red local."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "device_name",
+          "type": "string",
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil",
+            "de": "Gerätename",
+            "es": "Nombre del dispositivo"
+          }
+        },
+        {
+          "key": "address",
+          "type": "string",
+          "label": {
+            "en": "IP address",
+            "fr": "Adresse IP",
+            "de": "IP-Adresse",
+            "es": "Dirección IP"
+          }
+        }
+      ]
+    },
+    {
+      "key": "switched_outside_gladys",
+      "label": {
+        "en": "Switched outside Gladys",
+        "fr": "Allumé ou éteint hors de Gladys",
+        "de": "Außerhalb von Gladys geschaltet",
+        "es": "Conmutado fuera de Gladys"
+      },
+      "description": {
+        "en": "A bulb or plug was turned on or off from the EufyHome app, a voice assistant or a wall switch.",
+        "fr": "Une ampoule ou une prise a été allumée ou éteinte depuis l'app EufyHome, un assistant vocal ou un interrupteur.",
+        "de": "Eine Lampe oder Steckdose wurde per EufyHome-App, Sprachassistent oder Wandschalter geschaltet.",
+        "es": "Una bombilla o enchufe se encendió o apagó desde la app EufyHome, un asistente de voz o un interruptor."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          }
+        },
+        {
+          "key": "power",
+          "type": "select",
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "on",
+              "label": {
+                "en": "On",
+                "fr": "Allumé",
+                "de": "An",
+                "es": "Encendido"
+              }
+            },
+            {
+              "value": "off",
+              "label": {
+                "en": "Off",
+                "fr": "Éteint",
+                "de": "Aus",
+                "es": "Apagado"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "device_name",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil",
+            "de": "Gerätename",
+            "es": "Nombre del dispositivo"
+          }
+        },
+        {
+          "key": "power",
+          "type": "string",
+          "label": {
+            "en": "New state (on/off)",
+            "fr": "Nouvel état (on/off)",
+            "de": "Neuer Zustand (on/off)",
+            "es": "Nuevo estado (on/off)"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "flash_light",
+      "label": {
+        "en": "Flash a EufyHome bulb",
+        "fr": "Faire clignoter une ampoule EufyHome",
+        "de": "EufyHome-Lampe blinken lassen",
+        "es": "Hacer parpadear una bombilla EufyHome"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Visual alert: blink a bulb (in a color on the T1013), then restore it as it was.",
+        "fr": "Alerte visuelle : fait clignoter une ampoule (en couleur sur la T1013), puis la remet comme avant.",
+        "de": "Optischer Alarm: Lampe blinken lassen (farbig bei T1013), danach wiederherstellen.",
+        "es": "Alerta visual: hace parpadear una bombilla (en color en la T1013) y luego la restaura."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Bulb",
+            "fr": "Ampoule",
+            "de": "Lampe",
+            "es": "Bombilla"
+          },
           "required": true
+        },
+        {
+          "key": "color",
+          "type": "select",
+          "label": {
+            "en": "Color",
+            "fr": "Couleur",
+            "de": "Farbe",
+            "es": "Color"
+          },
+          "default": "current",
+          "options": [
+            {
+              "value": "current",
+              "label": {
+                "en": "Current color",
+                "fr": "Couleur actuelle",
+                "de": "Aktuelle Farbe",
+                "es": "Color actual"
+              }
+            },
+            {
+              "value": "red",
+              "label": {
+                "en": "Red",
+                "fr": "Rouge",
+                "de": "Rot",
+                "es": "Rojo"
+              }
+            },
+            {
+              "value": "orange",
+              "label": {
+                "en": "Orange",
+                "fr": "Orange",
+                "de": "Orange",
+                "es": "Naranja"
+              }
+            },
+            {
+              "value": "green",
+              "label": {
+                "en": "Green",
+                "fr": "Vert",
+                "de": "Grün",
+                "es": "Verde"
+              }
+            },
+            {
+              "value": "blue",
+              "label": {
+                "en": "Blue",
+                "fr": "Bleu",
+                "de": "Blau",
+                "es": "Azul"
+              }
+            },
+            {
+              "value": "purple",
+              "label": {
+                "en": "Purple",
+                "fr": "Violet",
+                "de": "Lila",
+                "es": "Morado"
+              }
+            },
+            {
+              "value": "white",
+              "label": {
+                "en": "White",
+                "fr": "Blanc",
+                "de": "Weiß",
+                "es": "Blanco"
+              }
+            }
+          ]
+        },
+        {
+          "key": "times",
+          "type": "number",
+          "label": {
+            "en": "Number of flashes",
+            "fr": "Nombre de clignotements",
+            "de": "Anzahl Blinkvorgänge",
+            "es": "Número de parpadeos"
+          },
+          "default": 3,
+          "min": 1,
+          "max": 5
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "flashed",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Bulb flashed",
+            "fr": "Ampoule clignotée",
+            "de": "Lampe hat geblinkt",
+            "es": "Bombilla parpadeó"
+          }
+        }
+      ]
+    },
+    {
+      "key": "turn_all_off",
+      "label": {
+        "en": "Turn off all EufyHome devices",
+        "fr": "Éteindre tous les appareils EufyHome",
+        "de": "Alle EufyHome-Geräte ausschalten",
+        "es": "Apagar todos los dispositivos EufyHome"
+      },
+      "description": {
+        "en": "Turn off every bulb, every plug, or both, in one action.",
+        "fr": "Éteint toutes les ampoules, toutes les prises, ou les deux, en une action.",
+        "de": "Schaltet alle Lampen, alle Steckdosen oder beides in einer Aktion aus.",
+        "es": "Apaga todas las bombillas, todos los enchufes, o ambos, en una acción."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "kind",
+          "type": "select",
+          "label": {
+            "en": "Devices",
+            "fr": "Appareils",
+            "de": "Geräte",
+            "es": "Dispositivos"
+          },
+          "default": "all",
+          "options": [
+            {
+              "value": "all",
+              "label": {
+                "en": "All",
+                "fr": "Tous",
+                "de": "Alle",
+                "es": "Todos"
+              }
+            },
+            {
+              "value": "lights",
+              "label": {
+                "en": "Bulbs",
+                "fr": "Ampoules",
+                "de": "Lampen",
+                "es": "Bombillas"
+              }
+            },
+            {
+              "value": "plugs",
+              "label": {
+                "en": "Plugs and switches",
+                "fr": "Prises et interrupteurs",
+                "de": "Steckdosen und Schalter",
+                "es": "Enchufes e interruptores"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "key": "turned_off",
+          "type": "number",
+          "label": {
+            "en": "Devices turned off",
+            "fr": "Appareils éteints",
+            "de": "Ausgeschaltete Geräte",
+            "es": "Dispositivos apagados"
+          }
+        },
+        {
+          "key": "failed",
+          "type": "number",
+          "label": {
+            "en": "Devices not answering",
+            "fr": "Appareils sans réponse",
+            "de": "Geräte ohne Antwort",
+            "es": "Dispositivos sin respuesta"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_devices",
+      "label": {
+        "en": "Refresh the EufyHome devices",
+        "fr": "Actualiser les appareils EufyHome",
+        "de": "EufyHome-Geräte aktualisieren",
+        "es": "Actualizar los dispositivos EufyHome"
+      },
+      "description": {
+        "en": "Read every bulb and plug now, without waiting for the next refresh.",
+        "fr": "Lit toutes les ampoules et prises maintenant, sans attendre le prochain rafraîchissement.",
+        "de": "Liest alle Lampen und Steckdosen sofort, ohne auf die nächste Aktualisierung zu warten.",
+        "es": "Lee ahora todas las bombillas y enchufes, sin esperar a la próxima actualización."
+      },
+      "timeout_seconds": 30,
+      "outputs": [
+        {
+          "key": "reachable",
+          "type": "number",
+          "label": {
+            "en": "Devices answering",
+            "fr": "Appareils joignables",
+            "de": "Erreichbare Geräte",
+            "es": "Dispositivos accesibles"
+          }
+        },
+        {
+          "key": "unreachable",
+          "type": "number",
+          "label": {
+            "en": "Devices not answering",
+            "fr": "Appareils injoignables",
+            "de": "Nicht erreichbare Geräte",
+            "es": "Dispositivos inaccesibles"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "eufy_overview",
+      "label": {
+        "en": "EufyHome overview",
+        "fr": "Aperçu EufyHome",
+        "de": "EufyHome-Übersicht",
+        "es": "Resumen EufyHome"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Lights on, devices answering, state of each bulb and plug, refresh and all-off shortcuts.",
+        "fr": "Lampes allumées, appareils joignables, état de chacun, raccourcis actualiser et tout éteindre.",
+        "de": "Eingeschaltete Lampen, erreichbare Geräte, Zustand jedes Geräts, Aktualisieren und Alles-aus.",
+        "es": "Luces encendidas, dispositivos accesibles, estado de cada uno, accesos actualizar y apagar todo."
+      },
+      "icon": "sun",
+      "action_timeout_seconds": 30
     }
   ]
 }
