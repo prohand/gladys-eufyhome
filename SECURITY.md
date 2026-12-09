@@ -22,6 +22,17 @@ Include, when you can:
 The fix ships as a new version of the integration, and the advisory is published
 once users can update.
 
+## What the integration handles
+
+- The EufyHome account password (optional) is only sent to the EufyHome API
+  (`home-api.eufylife.com`), over HTTPS, to read the device list.
+- The local code of each device is kept in the integration (configuration and
+  `/data/eufyhome-devices.json`, readable by the container only); Gladys only
+  receives a digest of it as the device identifier.
+- None of them is ever written to the logs. The local protocol of the devices
+  is encrypted with a key shared by every EufyHome device: treat your Wi-Fi
+  network as the security boundary.
+
 ## Scope
 
 In scope: the code of this repository and the Docker image it publishes.

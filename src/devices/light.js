@@ -1,112 +1,161 @@
 // -----------------------------------------------------------------------------
-// Device type: DIMMABLE LIGHT
-// Illustrates a device with SEVERAL controllable features: on/off + brightness.
-// A single onSetValue callback handles the whole device and routes per feature.
+// Device type: LUMOS BULB (T1011 white, T1012 tunable white, T1013 color).
+//
+// Gladys scales, from the Home Assistant integration:
+//   - brightness: 0-100 % on both sides;
+//   - color temperature: the bulb speaks 0 (2700 K, warm) to 100 (6500 K,
+//     cold); Gladys light temperatures are mireds, 154 (cold) to 370 (warm);
+//   - color: Gladys stores an RGB integer, the bulb red/green/blue bytes.
 // -----------------------------------------------------------------------------
 
 import {
-  createLogger,
   DEVICE_FEATURE_CATEGORIES,
   DEVICE_FEATURE_TYPES,
   DEVICE_FEATURE_UNITS,
 } from '@gladysassistant/integration-sdk';
 
-const DEVICE_TYPE = 'light';
-
-const logger = createLogger({ name: DEVICE_TYPE });
-
-// Unique id coming from the external platform (simulated here).
-const PLATFORM_DEVICE_ID = 'bulb-4d9e01';
-
-const FEATURE = {
-  ON_OFF: 'on-off',
+export const LIGHT_FEATURES = {
+  POWER: 'power',
   BRIGHTNESS: 'brightness',
+  TEMPERATURE: 'temperature',
+  COLOR: 'color',
 };
 
-// In-memory reflection of the real device state.
-let isOn = false;
-let brightness = 50;
+const MIN_KELVIN = 2700;
+const MAX_KELVIN = 6500;
+export const MIN_MIRED = Math.round(1e6 / MAX_KELVIN); // 154, cold
+export const MAX_MIRED = Math.round(1e6 / MIN_KELVIN); // 370, warm
+const MAX_RGB = 0xffffff;
+
+/** Bulb temperature (0 warm - 100 cold) -> mireds. */
+export function toMired(temperature) {
+  const kelvin = MIN_KELVIN + (temperature * (MAX_KELVIN - MIN_KELVIN)) / 100;
+  return Math.round(1e6 / kelvin);
+}
+
+/** Mireds -> bulb temperature (0 warm - 100 cold). */
+export function fromMired(mired) {
+  const kelvin = Math.min(MAX_KELVIN, Math.max(MIN_KELVIN, 1e6 / Math.max(1, mired)));
+  return Math.round(((kelvin - MIN_KELVIN) * 100) / (MAX_KELVIN - MIN_KELVIN));
+}
+
+export function rgbToInt({ red, green, blue }) {
+  return (red << 16) + (green << 8) + blue;
+}
+
+export function intToRgb(value) {
+  const color = Math.max(0, Math.min(MAX_RGB, Math.round(Number(value) || 0)));
+  return { red: (color >> 16) & 0xff, green: (color >> 8) & 0xff, blue: color & 0xff };
+}
 
 export const light = {
-  key: DEVICE_TYPE,
+  kind: 'light',
 
-  deviceExternalId(gladys) {
-    return gladys.externalIds(DEVICE_TYPE, PLATFORM_DEVICE_ID).device;
-  },
-
-  buildDevice(gladys) {
-    const ids = gladys.externalIds(DEVICE_TYPE, PLATFORM_DEVICE_ID);
-    return {
-      name: 'Living room light',
-      external_id: ids.device,
-      features: [
-        {
-          name: 'On/Off',
-          external_id: ids.feature(FEATURE.ON_OFF),
-          category: DEVICE_FEATURE_CATEGORIES.LIGHT,
-          type: DEVICE_FEATURE_TYPES.LIGHT.BINARY,
-          min: 0,
-          max: 1,
-          read_only: false,
-          has_feedback: true,
-          keep_history: true,
-        },
-        {
-          name: 'Brightness',
-          external_id: ids.feature(FEATURE.BRIGHTNESS),
-          category: DEVICE_FEATURE_CATEGORIES.LIGHT,
-          type: DEVICE_FEATURE_TYPES.LIGHT.BRIGHTNESS,
-          unit: DEVICE_FEATURE_UNITS.PERCENT,
-          min: 0,
-          max: 100,
-          read_only: false,
-          has_feedback: true,
-          keep_history: true,
-        },
-      ],
-    };
-  },
-
-  // Used by the `identify` manifest action (see the dynamic device select in
-  // gladys-assistant-integration.json): make THIS physical device signal
-  // itself so the user can spot it among identical hardware.
-  async identify() {
-    logger.info('Identify: blinking the bulb');
-    // ------------------------------------------------------------------ //
-    // DO THE WORK: make the bulb blink without changing its final state.
-    // e.g. await zigbee.set(ieeeAddr, { effect: 'blink' });
-    // ------------------------------------------------------------------ //
-  },
-
-  async onSetValue(gladys, { feature, value }) {
-    const ids = gladys.externalIds(DEVICE_TYPE, PLATFORM_DEVICE_ID);
-
-    if (feature.external_id === ids.feature(FEATURE.ON_OFF)) {
-      const on = value === 1;
-      logger.info(`Power: ${isOn ? 'ON' : 'OFF'} -> ${on ? 'ON' : 'OFF'}`);
-      // -------------------------------------------------------------- //
-      // DO THE WORK: turn the bulb on/off.
-      // e.g. await zigbee.set(ieeeAddr, { state: on ? 'ON' : 'OFF' });
-      // -------------------------------------------------------------- //
-      isOn = on;
-      await gladys.publishState(feature.external_id, on ? 1 : 0);
-      return;
+  buildFeatures(ids, entry) {
+    const features = [
+      {
+        name: 'Power',
+        external_id: ids.feature(LIGHT_FEATURES.POWER),
+        category: DEVICE_FEATURE_CATEGORIES.LIGHT,
+        type: DEVICE_FEATURE_TYPES.LIGHT.BINARY,
+        min: 0,
+        max: 1,
+        read_only: false,
+        has_feedback: true,
+        keep_history: true,
+      },
+      {
+        name: 'Brightness',
+        external_id: ids.feature(LIGHT_FEATURES.BRIGHTNESS),
+        category: DEVICE_FEATURE_CATEGORIES.LIGHT,
+        type: DEVICE_FEATURE_TYPES.LIGHT.BRIGHTNESS,
+        unit: DEVICE_FEATURE_UNITS.PERCENT,
+        min: 0,
+        max: 100,
+        read_only: false,
+        has_feedback: true,
+        keep_history: true,
+      },
+    ];
+    if (entry.model.temperature) {
+      features.push({
+        name: 'Color temperature',
+        external_id: ids.feature(LIGHT_FEATURES.TEMPERATURE),
+        category: DEVICE_FEATURE_CATEGORIES.LIGHT,
+        type: DEVICE_FEATURE_TYPES.LIGHT.TEMPERATURE,
+        min: MIN_MIRED,
+        max: MAX_MIRED,
+        read_only: false,
+        has_feedback: true,
+        keep_history: false,
+      });
     }
-
-    if (feature.external_id === ids.feature(FEATURE.BRIGHTNESS)) {
-      const level = Math.max(0, Math.min(100, value));
-      logger.info(`Brightness: ${brightness}% -> ${level}%`);
-      // -------------------------------------------------------------- //
-      // DO THE WORK: set the brightness (often needs converting to the
-      // hardware scale, e.g. 0-254 for Zigbee).
-      // e.g. await zigbee.set(ieeeAddr, { brightness: Math.round(level / 100 * 254) });
-      // -------------------------------------------------------------- //
-      brightness = level;
-      isOn = level > 0;
-      await gladys.publishState(feature.external_id, level);
-      return;
+    if (entry.model.color) {
+      features.push({
+        name: 'Color',
+        external_id: ids.feature(LIGHT_FEATURES.COLOR),
+        category: DEVICE_FEATURE_CATEGORIES.LIGHT,
+        type: DEVICE_FEATURE_TYPES.LIGHT.COLOR,
+        min: 0,
+        max: MAX_RGB,
+        read_only: false,
+        has_feedback: true,
+        keep_history: false,
+      });
     }
+    return features;
+  },
 
-    logger.warn(`Unknown feature: ${feature.external_id}`);
+  /** Gladys states of a bulb state (`publishStates` format). */
+  states(ids, entry, state) {
+    const states = [
+      { device_feature_external_id: ids.feature(LIGHT_FEATURES.POWER), state: state.power ? 1 : 0 },
+      {
+        device_feature_external_id: ids.feature(LIGHT_FEATURES.BRIGHTNESS),
+        state: state.brightness,
+      },
+    ];
+    // In color mode the bulb reports no white temperature, and in white mode
+    // no color: publish only what the current mode tells.
+    if (entry.model.temperature && !state.color) {
+      states.push({
+        device_feature_external_id: ids.feature(LIGHT_FEATURES.TEMPERATURE),
+        state: toMired(state.temperature),
+      });
+    }
+    if (entry.model.color && state.color) {
+      states.push({
+        device_feature_external_id: ids.feature(LIGHT_FEATURES.COLOR),
+        state: rgbToInt(state.color),
+      });
+    }
+    return states;
+  },
+
+  /** The partial state a Gladys command asks for (undefined: not supported). */
+  change(featureKey, value, entry) {
+    const number = Number(value);
+    switch (featureKey) {
+      case LIGHT_FEATURES.POWER:
+        return { power: number === 1 };
+      case LIGHT_FEATURES.BRIGHTNESS:
+        // 0 % is "off" in Gladys: keep the last brightness for the next "on".
+        return number <= 0
+          ? { power: false }
+          : { power: true, brightness: Math.min(100, Math.round(number)) };
+      case LIGHT_FEATURES.TEMPERATURE:
+        if (!entry.model.temperature) {
+          return undefined;
+        }
+        // A white temperature leaves the color mode (T1013).
+        return { power: true, temperature: fromMired(number), color: null };
+      case LIGHT_FEATURES.COLOR:
+        if (!entry.model.color) {
+          return undefined;
+        }
+        return { power: true, color: intToRgb(number) };
+      default:
+        return undefined;
+    }
   },
 };
